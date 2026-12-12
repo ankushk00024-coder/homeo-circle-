@@ -17,7 +17,19 @@ const SENDER = { name: 'Homeo India', email: 'hello@homeoindia.org' };
 const TEAM_INBOX = 'hello@homeoindia.org';
 const MAX_KEYS = 40;
 
-type Mail = { to: string; name?: string; subject: string; heading: string; body: string[]; cta?: { label: string; url: string }; replyTo?: string };
+type Mail = {
+  to: string; name?: string; subject: string; heading: string; body: string[];
+  cta?: { label: string; url: string }; replyTo?: string;
+  /** Internal alerts to the team inbox skip the community sign-off. */
+  team?: boolean;
+};
+
+/** Every email to a member ends with this. */
+const SIGNOFF = [
+  'We hope that together we can make a real contribution to homoeopathy and help it grow even better.',
+  'Warm regards,',
+  'Team Homeo India'
+];
 
 function env(name: string): string | undefined {
   const v = process.env[name];
@@ -49,7 +61,7 @@ function minutesAgo(iso?: string | null): number {
 function render(m: Mail): string {
   const lines = m.body.map((l) =>
     l.startsWith('• ')
-      ? `<tr><td style="padding:2px 0;color:#334155;font-size:14px;">${esc(l.slice(2))}</td></tr>`
+      ? `<tr><td style="padding:2px 0;color:#334155;font-size:14px;line-height:1.5;">&bull;&nbsp; ${esc(l.slice(2))}</td></tr>`
       : `<tr><td style="padding:8px 0;color:#334155;font-size:15px;line-height:1.6;">${esc(l)}</td></tr>`
   ).join('');
   const cta = m.cta
@@ -60,8 +72,10 @@ function render(m: Mail): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;padding:28px;">
 <tr><td style="font-size:18px;font-weight:700;color:#1F5E8C;padding-bottom:16px;">Homeo India</td></tr>
 <tr><td style="font-size:20px;font-weight:700;color:#0f172a;padding-bottom:4px;">${esc(m.heading)}</td></tr>
-${m.name ? `<tr><td style="padding:8px 0 0;color:#334155;font-size:15px;">Hello ${esc(m.name)},</td></tr>` : ''}
+${m.name ? `<tr><td style="padding:8px 0 0;color:#334155;font-size:15px;">Hey ${esc(m.name)},</td></tr>` : ''}
 ${lines}${cta}
+${m.team ? '' : `<tr><td style="padding:24px 0 0;color:#334155;font-size:15px;line-height:1.6;">${esc(SIGNOFF[0])}</td></tr>
+<tr><td style="padding:16px 0 0;color:#334155;font-size:15px;line-height:1.5;">${esc(SIGNOFF[1])}<br><strong style="color:#1F5E8C;">${esc(SIGNOFF[2])}</strong></td></tr>`}
 <tr><td style="padding-top:24px;border-top:1px solid #e2e8f0;color:#64748b;font-size:12px;line-height:1.5;">
 This is an automated message from Homeo India (${SITE.replace('https://', '')}). Questions? Reply to this email or write to ${TEAM_INBOX}.
 </td></tr></table></td></tr></table></body></html>`;
@@ -79,11 +93,14 @@ async function send(m: Mail): Promise<void> {
       replyTo: { email: m.replyTo || TEAM_INBOX },
       subject: m.subject,
       htmlContent: render(m),
-      textContent: [m.heading, m.name ? `Hello ${m.name},` : '', ...m.body.map((l) => l.replace(/^• /, '- ')), m.cta ? `${m.cta.label}: ${m.cta.url}` : ''].filter(Boolean).join('\n\n'),
+      textContent: [m.heading, m.name ? `Hey ${m.name},` : '', ...m.body.map((l) => l.replace(/^• /, '- ')), m.cta ? `${m.cta.label}: ${m.cta.url}` : '', ...(m.team ? [] : [SIGNOFF[0], `${SIGNOFF[1]}\n${SIGNOFF[2]}`])].filter(Boolean).join('\n\n'),
       tags: ['transactional']
     })
   });
   if (!res.ok) throw new Error(`Brevo ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  // No addresses in logs: just enough to confirm in Vercel that Brevo accepted it.
+  const { messageId } = (await res.json().catch(() => ({}))) as { messageId?: string };
+  console.log('[notify] sent', JSON.stringify({ subject: m.subject.slice(0, 60), team: !!m.team, messageId }));
 }
 
 // ---------- once-only sending ----------
@@ -205,22 +222,25 @@ async function handle(event: string, body: Record<string, unknown>, caller: User
       if (!caller.email) return false;
       const name = await displayName(admin, caller);
       const { keys } = await sentKeys(admin, caller.id);
-      // Welcome only brand-new accounts; existing members just get sign-in alerts.
-      if (!keys.includes('welcome') && minutesAgo(caller.created_at) < 7 * 24 * 60) {
+      const sid = sessionIdOf(token) || caller.last_sign_in_at || '';
+      // First sign-in ever: the welcome email.
+      if (!keys.includes('welcome')) {
         return sendOnce(admin, caller.id, 'welcome', {
           to: caller.email, name,
-          subject: 'Welcome to Homeo India',
+          subject: 'Welcome to Homeo India 🌿',
           heading: 'Welcome to Homeo India',
           body: [
-            'Your account is ready and you are now signed in.',
-            'Homeo India is a community for verified homoeopathic doctors and students in India. You can join discussions, read research, find mentors and register for webinars.',
-            'If you are a practitioner, submit your registration details so our team can verify you. Verified members get the full community.',
-            'If you did not create this account, reply to this email and we will look into it.'
+            'Welcome to Homeo India! We are really glad to have you with us.',
+            "You are now part of India's first homoeopathy social media community. Here you can:",
+            '• Post your opinions, cases and questions',
+            '• Chat with doctors, students and researchers',
+            '• Connect with the homoeopathy community from across India',
+            'If you are a practitioner, submit your registration details so our team can verify you and unlock the full community.'
           ],
-          cta: { label: 'Open Homeo India', url: `${SITE}/community` }
+          cta: { label: 'Go to the community', url: `${SITE}/community` }
         });
       }
-      const sid = sessionIdOf(token) || caller.last_sign_in_at || '';
+      // Every later sign-in: a welcome-back note that doubles as a security alert.
       if (!sid || minutesAgo(caller.last_sign_in_at) > 30) return false;
       const ua = request.headers.get('user-agent') || '';
       const city = decodeURIComponent(request.headers.get('x-vercel-ip-city') || '');
@@ -228,17 +248,17 @@ async function handle(event: string, body: Record<string, unknown>, caller: User
       const where = [city, country].filter(Boolean).join(', ');
       return sendOnce(admin, caller.id, `login:${sid}`, {
         to: caller.email, name,
-        subject: 'New sign-in to your Homeo India account',
-        heading: 'New sign-in to your account',
+        subject: 'Welcome back to Homeo India',
+        heading: 'Welcome back!',
         body: [
-          'Your Homeo India account was just signed in to.',
+          'You have just signed in to Homeo India. Jump back in to post your opinion, chat with members and catch up with the community.',
+          'Sign-in details:',
           `• When: ${when(caller.last_sign_in_at)}`,
           `• Device: ${device(ua)}`,
           ...(where ? [`• Approximate location: ${where}`] : []),
-          'If this was you, you can ignore this email.',
-          'If it was not you, reset your password straight away and reply to this email so we can help.'
+          'Not you? Reset your password straight away and reply to this email so we can help secure your account.'
         ],
-        cta: { label: 'Reset my password', url: `${SITE}/login?tab=forgot` }
+        cta: { label: 'Open Homeo India', url: `${SITE}/community` }
       });
     }
 
@@ -284,7 +304,7 @@ async function handle(event: string, body: Record<string, unknown>, caller: User
       }
       if (sent) {
         await send({
-          to: TEAM_INBOX,
+          to: TEAM_INBOX, team: true,
           subject: `New practitioner application: ${app.full_name || 'Unnamed'}`,
           heading: 'New application to review',
           body: [
@@ -423,7 +443,7 @@ async function handle(event: string, body: Record<string, unknown>, caller: User
       });
       if (sent) {
         await send({
-          to: TEAM_INBOX,
+          to: TEAM_INBOX, team: true,
           subject: `Privacy request (${label}) from ${caller.email}`,
           heading: 'New privacy request',
           body: [`• Type: ${label}`, `• Member: ${caller.email}`, `• Received: ${when(row.created_at)}`, ...(row.details ? [`Details: ${String(row.details).slice(0, 1500)}`] : [])],
@@ -453,7 +473,7 @@ async function handle(event: string, body: Record<string, unknown>, caller: User
       });
       if (sent) {
         await send({
-          to: TEAM_INBOX,
+          to: TEAM_INBOX, team: true,
           subject: `[${String(g.category || 'contact').replace(/_/g, ' ')}] ${String(g.subject).slice(0, 120)}`,
           heading: 'New contact / grievance message',
           body: [
