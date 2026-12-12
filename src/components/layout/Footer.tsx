@@ -44,10 +44,10 @@ export const Footer: React.FC = () => {
           {/* Platform */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-[#122238] tracking-wider uppercase">Platform</h4>
-            <ul className="space-y-2.5">
+            <ul className="space-y-1.5 md:space-y-2.5">
               {platform.map((l) => (
                 <li key={l.label}>
-                  <Link to={l.path} className="text-xs text-[#3E556E] hover:text-[#0D817B] font-medium transition">
+                  <Link to={l.path} className="inline-block py-1 md:py-0 text-sm md:text-xs text-[#3E556E] hover:text-[#0D817B] font-medium transition">
                     {l.label}
                   </Link>
                 </li>
@@ -58,10 +58,10 @@ export const Footer: React.FC = () => {
           {/* About */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-[#122238] tracking-wider uppercase">About</h4>
-            <ul className="space-y-2.5">
+            <ul className="space-y-1.5 md:space-y-2.5">
               {about.map((l) => (
                 <li key={l.label}>
-                  <Link to={l.path} className="text-xs text-[#3E556E] hover:text-[#0D817B] font-medium transition">
+                  <Link to={l.path} className="inline-block py-1 md:py-0 text-sm md:text-xs text-[#3E556E] hover:text-[#0D817B] font-medium transition">
                     {l.label}
                   </Link>
                 </li>
@@ -72,10 +72,10 @@ export const Footer: React.FC = () => {
           {/* Legal */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-[#122238] tracking-wider uppercase">Legal</h4>
-            <ul className="space-y-2.5">
+            <ul className="space-y-1.5 md:space-y-2.5">
               {legal.map((l) => (
                 <li key={l.label}>
-                  <Link to={l.path} className="text-xs text-[#3E556E] hover:text-[#0D817B] font-medium transition">
+                  <Link to={l.path} className="inline-block py-1 md:py-0 text-sm md:text-xs text-[#3E556E] hover:text-[#0D817B] font-medium transition">
                     {l.label}
                   </Link>
                 </li>

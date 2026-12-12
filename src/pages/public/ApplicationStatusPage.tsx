@@ -8,14 +8,11 @@ import {
   Clock, 
   CheckCircle2, 
   AlertCircle, 
-  FileText, 
-  ArrowRight, 
-  Building2, 
   Send 
 } from 'lucide-react';
 
 export const ApplicationStatusPage: React.FC = () => {
-  const { currentUser, status, role, loginAs, isDemoMode } = useAuth();
+  const { currentUser, status } = useAuth();
   const location = useLocation();
   const [application, setApplication] = useState<PractitionerApplication | null>(null);
   const [loading, setLoading] = useState(true);
@@ -323,24 +320,6 @@ export const ApplicationStatusPage: React.FC = () => {
 
       </div>
 
-      {/* Demo-mode shortcut for testing the review workflow */}
-      {isDemoMode && (
-      <div className="p-4 bg-slate-100 rounded-xl text-center text-xs text-slate-600 space-y-2">
-        <p className="font-semibold text-slate-700">Demo review helper:</p>
-        <p className="text-xs">
-          Want to test the Admin review workflow for this applicant? Switch to the Admin view in the top bar or click below to open the Admin Applications queue.
-        </p>
-        <div className="flex justify-center gap-2 pt-1">
-          <Link
-            to="/admin/applications"
-            onClick={() => loginAs('admin')}
-            className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 transition"
-          >
-            Review Applications as Admin &rarr;
-          </Link>
-        </div>
-      </div>
-      )}
     </div>
   );
 };

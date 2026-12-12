@@ -25,6 +25,8 @@ export const OPERATOR = {
 
 export const NOT_PUBLISHED = 'To be published by the operator';
 export const op = (v: string) => (v && v.trim() ? v : NOT_PUBLISHED);
+/** Joins the details that are published; one placeholder if none are. */
+export const opJoin = (sep: string, ...vals: string[]) => vals.filter((v) => v && v.trim()).join(sep) || NOT_PUBLISHED;
 
 export type PolicyKey =
   | 'privacy' | 'terms' | 'community_guidelines' | 'verification'

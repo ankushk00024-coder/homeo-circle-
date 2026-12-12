@@ -5,16 +5,11 @@ import { dataService } from '../../lib/supabase';
 import { Opportunity } from '../../types';
 import { 
   Briefcase, 
-  MapPin, 
-  Clock, 
-  ArrowRight, 
   CheckCircle2, 
-  ExternalLink,
-  Building,
-  GraduationCap,
   X,
   Plus
 } from 'lucide-react';
+import { formatDay } from '../../lib/dates';
 
 export const OpportunitiesPage: React.FC = () => {
   const navigate = useNavigate();
@@ -34,7 +29,7 @@ export const OpportunitiesPage: React.FC = () => {
   const [newType, setNewType] = useState<'Job' | 'Internship' | 'Research' | 'Collaboration'>('Internship');
   const [newMode, setNewMode] = useState<'Remote' | 'On-site' | 'Hybrid'>('Hybrid');
   const [newLocation, setNewLocation] = useState('');
-  const [newTiming, setNewTiming] = useState<'Full-time' | 'Part-time' | 'Contract'>('Full-time');
+  const [newTiming] = useState<'Full-time' | 'Part-time' | 'Contract'>('Full-time');
   const [newEligibility, setNewEligibility] = useState('');
   const [newDeadline, setNewDeadline] = useState('');
   const [newDescription, setNewDescription] = useState('');
@@ -177,7 +172,7 @@ export const OpportunitiesPage: React.FC = () => {
       ) : (
         <div className="space-y-3">
           {opportunities.map((opp) => {
-            const hasApplied = appliedIds[opp.id];
+            
             return (
               <div
                 key={opp.id}
@@ -263,7 +258,7 @@ export const OpportunitiesPage: React.FC = () => {
                 </div>
                 <div className="flex items-center justify-between pt-1 text-xs text-slate-500">
                   <span>Commitment: <strong>{activeOpp.timing}</strong></span>
-                  <span>Application Deadline: <strong>{activeOpp.deadline}</strong></span>
+                  <span>Application Deadline: <strong>{formatDay(activeOpp.deadline)}</strong></span>
                 </div>
               </div>
 

@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured, getRequiredSupabase } from './supabaseClient';
-import { UserProfile, AccountType } from '../types';
+import { AccountType } from '../types';
 
 export interface SignUpParams {
   email: string;

@@ -6,6 +6,7 @@ import { KnowledgePost } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { Plus, X, ImagePlus, FileText } from 'lucide-react';
 import { useToast } from '../../components/feedback/ToastProvider';
+import { formatDay } from '../../lib/dates';
 
 export const AdminKnowledge: React.FC = () => {
   const { currentUser } = useAuth();
@@ -177,7 +178,7 @@ export const AdminKnowledge: React.FC = () => {
                     <span className="line-clamp-1">{post.limitations}</span>
                   </td>
                   <td className="py-3.5 px-4 text-slate-500 font-mono text-[11px]">
-                    {post.published_at}
+                    {formatDay(post.published_at)}
                   </td>
                 </tr>
               ))}

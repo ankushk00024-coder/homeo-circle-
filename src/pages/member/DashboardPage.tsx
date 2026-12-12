@@ -10,22 +10,18 @@ import {
   Clock,
   MessageSquare, 
   Calendar, 
-  Briefcase, 
   Users, 
   ArrowRight, 
   CheckCircle2, 
-  Sparkles,
   GraduationCap,
   Microscope,
   Stethoscope,
-  Bookmark,
-  UserCheck,
   Check,
   X,
   BookOpen,
-  Bell,
   HeartHandshake
 } from 'lucide-react';
+import { timeAgo, plural } from '../../lib/dates';
 
 export const DashboardPage: React.FC = () => {
   const { currentUser, isDoctor, isStudent, isResearcher, isAdmin } = useAuth();
@@ -33,20 +29,16 @@ export const DashboardPage: React.FC = () => {
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
   const [pendingRequests, setPendingRequests] = useState<ConnectionRequest[]>([]);
   const [registeredEvents, setRegisteredEvents] = useState<Event[]>([]);
-  const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   const loadData = async () => {
     if (!currentUser) return;
-    setLoading(true);
     try {
-      const [posts, events, conns, regs, saved] = await Promise.all([
+      const [posts, events, conns, regs] = await Promise.all([
         dataService.getPosts(),
         dataService.getEvents(),
         dataService.getConnectionRequests(),
-        dataService.getUserEventRegistrations(currentUser.id),
-        dataService.getSavedPostIds(currentUser.id)
+        dataService.getUserEventRegistrations(currentUser.id)
       ]);
 
       setRecentPosts(posts.slice(0, 4));
@@ -55,11 +47,8 @@ export const DashboardPage: React.FC = () => {
       
       const regEventIds = new Set(regs.map((r: EventRegistration) => r.event_id));
       setRegisteredEvents(events.filter(e => regEventIds.has(e.id)));
-      setSavedPostIds(saved);
     } catch (err) {
       console.error('Error loading dashboard data:', err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -321,9 +310,9 @@ export const DashboardPage: React.FC = () => {
                 </p>
 
                 <div className="flex items-center gap-4 text-xs text-slate-400 pt-1">
-                  <span>{post.likes_count} likes</span>
-                  <span>{post.comments_count} replies</span>
-                  <span>{post.created_at}</span>
+                  <span>{plural(post.likes_count, 'like')}</span>
+                  <span>{plural(post.comments_count, 'reply', 'replies')}</span>
+                  <span>{timeAgo(post.created_at)}</span>
                 </div>
               </Link>
             ))}

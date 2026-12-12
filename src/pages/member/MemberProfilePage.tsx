@@ -15,20 +15,16 @@ import {
   GraduationCap, 
   ShieldCheck, 
   Clock, 
-  Mail, 
-  Phone,
-  MessageSquare,
   CheckCircle2,
   ExternalLink,
   UserPlus,
   Check,
   HeartHandshake,
   Microscope,
-  Stethoscope,
-  Globe,
-  Share2
+  Globe
 } from 'lucide-react';
 import { useToast } from '../../components/feedback/ToastProvider';
+import { formatWhen } from '../../lib/dates';
 
 export const MemberProfilePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -128,12 +124,12 @@ export const MemberProfilePage: React.FC = () => {
         student_id: currentUser.id,
         student_name: currentUser.display_name || currentUser.full_name,
         student_avatar: currentUser.avatar_url,
-        student_institution: currentUser.institution || 'Medical College',
-        student_course_year: currentUser.course_year || 'BHMS Candidate',
+        student_institution: currentUser.institution || '',
+        student_course_year: currentUser.course_year || '',
         mentor_id: member.id,
         mentor_name: member.display_name || member.full_name,
         mentor_avatar: member.avatar_url,
-        mentor_specialization: member.specialization || 'Clinical Practice',
+        mentor_specialization: member.specialization || '',
         message: mentorshipMessage.trim(),
         goals: mentorshipGoals.trim()
       });
@@ -166,7 +162,7 @@ export const MemberProfilePage: React.FC = () => {
 
   const connState = getConnectionStatus();
   const isSelf = currentUser?.id === member.id;
-  const isStudent = currentUser?.role === 'student';
+  
   const offersMentorship = Boolean(member.mentorship_available && (member.role === 'doctor' || member.role === 'member' || member.role === 'researcher'));
 
   return (
@@ -307,6 +303,7 @@ export const MemberProfilePage: React.FC = () => {
             </div>
           </div>
 
+          {(member.role === 'student' ? member.institution : member.clinic_institution) && (
           <div className="flex items-start gap-2.5">
             {member.role === 'student' ? (
               <GraduationCap className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
@@ -318,12 +315,11 @@ export const MemberProfilePage: React.FC = () => {
                 {member.role === 'student' ? 'College / University' : 'Affiliated Hospital / Clinic'}
               </span>
               <span className="font-semibold text-brand-navy block">
-                {member.role === 'student'
-                  ? member.institution || 'Medical College'
-                  : member.clinic_institution || 'Independent Clinical Practice'}
+                {member.role === 'student' ? member.institution : member.clinic_institution}
               </span>
             </div>
           </div>
+          )}
 
           <div className="flex items-start gap-2.5">
             <ShieldCheck className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" />
@@ -463,7 +459,7 @@ export const MemberProfilePage: React.FC = () => {
                   <span className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${post.category_badge_color}`}>
                     {post.category_name}
                   </span>
-                  <span className="text-xs text-slate-400">{post.created_at}</span>
+                  <span className="text-xs text-slate-400">{formatWhen(post.created_at)}</span>
                 </div>
                 <h4 className="text-sm font-bold text-brand-navy group-hover:text-teal-800 transition">
                   {post.title}

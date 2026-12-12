@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LegalDocument, P, UL, Note, Table } from '../../legal/LegalDocument';
-import { OPERATOR, op } from '../../legal/config';
+import { OPERATOR, op, opJoin } from '../../legal/config';
 
 export const PrivacyPolicyPage: React.FC = () => (
   <LegalDocument
@@ -159,9 +159,9 @@ export const PrivacyPolicyPage: React.FC = () => (
         id: 'contact', title: 'Contact and grievances',
         body: (<>
           <UL items={[
-            <>Operator: {op(OPERATOR.legalName)}, {op(OPERATOR.address)}</>,
+            <>Operator: {opJoin(', ', OPERATOR.legalName, OPERATOR.address)}</>,
             <>Privacy contact: {op(OPERATOR.privacyEmail)}</>,
-            <>Grievance Officer: {op(OPERATOR.grievanceOfficerName)} — {op(OPERATOR.grievanceOfficerEmail)}</>,
+            <>Grievance Officer: {opJoin(' — ', OPERATOR.grievanceOfficerName, OPERATOR.grievanceOfficerEmail)}</>,
             <>Online: the <Link to="/contact" className="text-teal-700 underline">contact & complaints form</Link></>,
           ]} />
           <P>How complaints are handled and escalated is described in the <Link to="/grievance-policy" className="text-teal-700 underline">Grievance & Complaint Policy</Link>.</P>

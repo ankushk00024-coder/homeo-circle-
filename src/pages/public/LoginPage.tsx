@@ -2,9 +2,7 @@ import { CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION } from '../../legal/conf
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { BrandLogo } from '../../components/common/BrandLogo';
 import {
-  ShieldCheck,
   Lock,
   Mail,
   User,
@@ -13,7 +11,6 @@ import {
   ArrowRight,
   AlertCircle,
   CheckCircle2,
-  ChevronDown,
   Loader2
 } from 'lucide-react';
 
@@ -27,9 +24,7 @@ export const LoginPage: React.FC = () => {
     loginWithEmail, 
     signUp, 
     signInWithGoogle, 
-    resetPassword, 
-    loginAs,
-    isDemoMode
+    resetPassword,
   } = useAuth();
 
   // Mode: signin | register | forgot
@@ -56,7 +51,6 @@ export const LoginPage: React.FC = () => {
   const [resetSuccess, setResetSuccess] = useState(false);
   const [confirmationNotice, setConfirmationNotice] = useState<string | null>(navState?.notice || null);
   const [noticeTitle, setNoticeTitle] = useState(navState?.notice ? 'Password saved' : 'Account created');
-  const [showDemoAccounts, setShowDemoAccounts] = useState(false);
 
   // Determine post-login destination
   const getDestination = (): string => {
@@ -249,25 +243,6 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  // Evaluator fast-switch demo user
-  const selectDemoUser = (userKey: 'member' | 'admin' | 'applicant') => {
-    loginAs(userKey);
-    if (from && from !== '/login' && from !== '/community') {
-      navigate(from, { replace: true });
-    } else if (userKey === 'admin') {
-      navigate('/admin');
-    } else if (userKey === 'applicant') {
-      navigate('/application-status');
-    } else {
-      navigate('/community');
-    }
-  };
-
-  const handleAutoFillAdmin = () => {
-    setEmail('admin@homeoindia.in');
-    setPassword('admin123');
-    setError(null);
-  };
 
   return (
     <div className="min-h-[82vh] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8">
@@ -275,12 +250,11 @@ export const LoginPage: React.FC = () => {
         
         {/* Header */}
         <div className="text-center space-y-2">
-          <BrandLogo size="lg" className="justify-center mb-1" />
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-brand-navy">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-brand-navy">
             {activeTab === 'signin' && 'Welcome to Homeo India'}
             {activeTab === 'register' && 'Join Homeo India'}
             {activeTab === 'forgot' && 'Reset Account Password'}
-          </h2>
+          </h1>
           <p className="text-xs sm:text-sm text-brand-muted max-w-sm mx-auto">
             {activeTab === 'signin' && 'Sign in to access clinical discussions, peer network, and community events.'}
             {activeTab === 'register' && 'Create your account to connect with doctors, researchers, and students across India.'}
@@ -448,7 +422,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                    className="absolute right-1 top-0 bottom-0 px-2.5 flex items-center text-slate-400 hover:text-slate-600"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -544,7 +518,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                    className="absolute right-1 top-0 bottom-0 px-2.5 flex items-center text-slate-400 hover:text-slate-600"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -570,7 +544,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                    className="absolute right-1 top-0 bottom-0 px-2.5 flex items-center text-slate-400 hover:text-slate-600"
                     aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -669,78 +643,6 @@ export const LoginPage: React.FC = () => {
 
         </div>
 
-        {/* Demo-mode only: evaluator credentials and one-click demo profiles.
-            Never shown when a real backend is connected. */}
-        {isDemoMode && (<>
-        {/* Administrator Quick Credential Banner */}
-        <div className="p-3 bg-gradient-to-r from-teal-50/70 via-indigo-50/50 to-slate-50 border border-teal-200/60 rounded-xl space-y-2 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-brand-navy">
-              <ShieldCheck className="w-4 h-4 text-teal-700" />
-              <span>Admin Panel Access</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleAutoFillAdmin}
-              className="text-[11px] font-semibold text-teal-800 hover:text-teal-950 underline"
-            >
-              Auto-fill Admin
-            </button>
-          </div>
-          <p className="text-[11px] text-slate-600">
-            Platform administrators can use <code className="bg-white/80 px-1 py-0.5 rounded border border-slate-200 text-slate-800 font-mono text-[10.5px]">admin@homeoindia.in</code> / <code className="bg-white/80 px-1 py-0.5 rounded border border-slate-200 text-slate-800 font-mono text-[10.5px]">admin123</code>.
-          </p>
-        </div>
-
-        {/* Discrete Reviewer / Evaluator Credentials Drawer */}
-        <div className="pt-0.5">
-          <button
-            type="button"
-            onClick={() => setShowDemoAccounts(!showDemoAccounts)}
-            className="w-full flex items-center justify-between px-3.5 py-2 text-[11px] font-medium text-brand-muted hover:text-brand-navy bg-brand-ice/50 hover:bg-brand-ice border border-brand-border/60 rounded-xl transition"
-          >
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-brand-teal" />
-              <span>Evaluator Demo Profiles (Local Testing)</span>
-            </span>
-            <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${showDemoAccounts ? 'rotate-180' : ''}`} />
-          </button>
-
-          {showDemoAccounts && (
-            <div className="mt-2 p-3 bg-white border border-brand-border/80 rounded-xl space-y-2 animate-fade-in shadow-xs">
-              <p className="text-[10px] text-brand-muted">
-                One-click local authentication for code evaluation and demo inspection:
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => selectDemoUser('member')}
-                  className="px-2 py-2 bg-brand-ice/40 hover:bg-teal-50 border border-brand-border hover:border-brand-teal/50 rounded-lg text-left transition"
-                >
-                  <span className="text-[11px] font-bold text-brand-navy block truncate">Dr. Ananya</span>
-                  <span className="text-[9px] text-brand-teal font-medium">Verified Member</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectDemoUser('admin')}
-                  className="px-2 py-2 bg-brand-ice/40 hover:bg-indigo-50 border border-brand-border hover:border-indigo-300 rounded-lg text-left transition"
-                >
-                  <span className="text-[11px] font-bold text-brand-navy block truncate">Dr. Sanjeev</span>
-                  <span className="text-[9px] text-indigo-700 font-medium">Administrator</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectDemoUser('applicant')}
-                  className="px-2 py-2 bg-brand-ice/40 hover:bg-amber-50 border border-brand-border hover:border-amber-300 rounded-lg text-left transition"
-                >
-                  <span className="text-[11px] font-bold text-brand-navy block truncate">Dr. Rohit</span>
-                  <span className="text-[9px] text-amber-700 font-medium">Pending Review</span>
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-        </>)}
 
       </div>
     </div>

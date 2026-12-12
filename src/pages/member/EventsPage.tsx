@@ -6,14 +6,10 @@ import { dataService } from '../../lib/supabase';
 import { Event, EventRegistration } from '../../types';
 import { 
   Calendar, 
-  MapPin, 
-  Clock, 
-  Users, 
   ArrowRight, 
   CheckCircle2, 
   ExternalLink,
   X, 
-  Video,
   AlertCircle,
   CalendarCheck
 } from 'lucide-react';
@@ -310,12 +306,19 @@ export const EventsPage: React.FC = () => {
                       {evt.title}
                     </h2>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                      <span>Speaker: <strong className="text-slate-700">{evt.speaker}</strong></span>
-                      <span>•</span>
-                      <span>{evt.organizer}</span>
-                      <span>•</span>
-                      <span>{evt.location}</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                      {[
+                        evt.speaker && <span>Speaker: <strong className="text-slate-700">{evt.speaker}</strong></span>,
+                        evt.organizer && <span>{evt.organizer}</span>,
+                        evt.location && <span>{evt.location}</span>,
+                      ]
+                        .filter(Boolean)
+                        .map((el, i) => (
+                          <span key={i} className="inline-flex items-center gap-3">
+                            {i > 0 && <span aria-hidden="true" className="text-slate-300">•</span>}
+                            {el}
+                          </span>
+                        ))}
                     </div>
                   </div>
                 </div>
@@ -381,7 +384,7 @@ export const EventsPage: React.FC = () => {
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Speaker:</span>
-                  <span className="font-semibold text-brand-navy">{activeEventModal.speaker} ({activeEventModal.speaker_title || 'Consultant'})</span>
+                  <span className="font-semibold text-brand-navy">{activeEventModal.speaker}{activeEventModal.speaker_title ? ` (${activeEventModal.speaker_title})` : ''}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Date & Timing:</span>

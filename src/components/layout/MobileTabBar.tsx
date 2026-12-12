@@ -1,16 +1,16 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, MessageSquare, Users, GraduationCap, Calendar } from 'lucide-react';
+import { MessageSquare, BookOpen, Users, GraduationCap, Calendar } from 'lucide-react';
 
 const tabs = [
-  { to: '/', label: 'Home', icon: Home },
   { to: '/community', label: 'Discuss', icon: MessageSquare },
+  { to: '/knowledge', label: 'Research', icon: BookOpen },
   { to: '/members', label: 'Doctors', icon: Users },
   { to: '/students', label: 'Students', icon: GraduationCap },
   { to: '/events', label: 'Events', icon: Calendar },
 ];
 
-/** Bottom navigation for phones, where the member sidebar is hidden. */
+/** Bottom navigation for phones, where the member sidebar is hidden. The logo in the top bar goes home. */
 export const MobileTabBar: React.FC = () => (
   <nav
     aria-label="Primary"
@@ -21,7 +21,6 @@ export const MobileTabBar: React.FC = () => (
         <li key={to}>
           <NavLink
             to={to}
-            end={to === '/'}
             className={({ isActive }) =>
               `flex flex-col items-center gap-0.5 py-2 text-xs font-semibold transition-colors ${
                 isActive ? 'text-brand-teal' : 'text-slate-500 hover:text-brand-navy'

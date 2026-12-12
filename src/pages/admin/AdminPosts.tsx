@@ -25,11 +25,9 @@ export const AdminPosts: React.FC = () => {
   const { currentUser } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
 
   // Moderation action modal
   const [actionModal, setActionModal] = useState<{
@@ -131,7 +129,6 @@ export const AdminPosts: React.FC = () => {
   };
 
   const filteredPosts = posts.filter(p => {
-    if (categoryFilter !== 'all' && p.category_name !== categoryFilter && p.category_id !== categoryFilter) return false;
     if (statusFilter !== 'all' && p.status !== statusFilter) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -268,9 +265,9 @@ export const AdminPosts: React.FC = () => {
                 {paginatedPosts.map((post) => (
                   <tr key={post.id} className="hover:bg-slate-50/70 transition">
                     <td className="py-3.5 px-4 max-w-sm">
-                      <div className="font-bold text-brand-navy truncate hover:text-teal-700 cursor-pointer" onClick={() => setSelectedPost(post)}>
+                      <Link to={`/community/${post.id}`} className="block font-bold text-brand-navy truncate hover:text-teal-700">
                         {post.title}
-                      </div>
+                      </Link>
                       <div className="text-[11px] text-slate-400 truncate max-w-xs">{(post.body || '').slice(0, 90)}...</div>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">

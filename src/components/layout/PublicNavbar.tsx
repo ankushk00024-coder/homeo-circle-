@@ -20,6 +20,8 @@ export const PublicNavbar: React.FC = () => {
   const navLinks = [
     { label: 'Community', path: '/community' },
     { label: 'About', path: '/about' },
+    { label: 'Who can join', path: '/eligibility' },
+    { label: 'FAQ', path: '/faq' },
   ];
 
   const isActive = (path: string) => {
@@ -42,7 +44,7 @@ export const PublicNavbar: React.FC = () => {
           </div>
 
           {/* Right: links + actions */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-8 whitespace-nowrap">
           <nav className="flex items-center gap-8">
             {navLinks.map((link) => (
               <Link
@@ -90,7 +92,7 @@ export const PublicNavbar: React.FC = () => {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex md:hidden">
+          <div className="flex lg:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg text-[#5A6E85] hover:text-[#14243F] hover:bg-[#EEF6FC]"
@@ -105,7 +107,7 @@ export const PublicNavbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#D7E5F0] bg-white px-4 pt-3 pb-6 space-y-3 animate-slide-down shadow-card">
+        <div className="lg:hidden border-b border-[#D7E5F0] bg-white px-4 pt-3 pb-6 space-y-3 animate-slide-down shadow-card">
           <div className="flex flex-col space-y-1">
             {navLinks.map((link) => (
               <Link

@@ -8,24 +8,15 @@ import { Avatar } from '../../components/common/Avatar';
 import { ConnectDialog } from '../../components/common/ConnectDialog';
 import { 
   Search, 
-  Filter, 
   MapPin, 
   Briefcase, 
   UserPlus, 
   Check, 
   Clock,
-  X,
   Users,
-  ShieldCheck,
-  GraduationCap,
-  Microscope,
-  Stethoscope,
   CheckCircle2,
-  AlertCircle,
-  ExternalLink,
   MessageCircle,
   UserCheck,
-  ArrowRight,
   History
 } from 'lucide-react';
 

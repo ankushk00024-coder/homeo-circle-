@@ -6,7 +6,6 @@ import {
   ArrowRight,
   ShieldCheck,
   GraduationCap,
-  Microscope,
   Stethoscope,
   FileCheck2,
   BadgeCheck,

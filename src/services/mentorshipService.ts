@@ -16,7 +16,7 @@ const toMentorship = (row: any, people: Map<string, ProfileSummary>): Mentorship
     mentor_id: row.mentor_id,
     mentor_name: nameOf(mentor, 'Doctor'),
     mentor_avatar: avatarOf(mentor),
-    mentor_specialization: mentor?.specialization || 'Clinical Practice',
+    mentor_specialization: mentor?.specialization || '',
     message: row.message,
     goals: row.goals || '',
     status: row.status,

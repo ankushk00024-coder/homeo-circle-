@@ -13,8 +13,6 @@ import {
   Share2, 
   Bookmark, 
   Flag, 
-  ShieldCheck, 
-  AlertTriangle, 
   Send, 
   ExternalLink,
   CheckCircle2,
@@ -22,13 +20,9 @@ import {
   Trash2,
   CornerDownRight
 } from 'lucide-react';
+import { formatWhen } from '../../lib/dates';
 
-const fmtWhen = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-};
+const fmtWhen = formatWhen;
 
 export const PostDetailPage: React.FC = () => {
   const { postId } = useParams<{ postId: string }>();
@@ -293,21 +287,21 @@ export const PostDetailPage: React.FC = () => {
         </div>
 
         {/* Interactive Actions Footer */}
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <div className="flex items-center gap-6">
+        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <button
               onClick={handleLike}
-              className={`flex items-center gap-1.5 transition ${
+              className={`flex items-center gap-1.5 py-1 transition ${
                 post.is_liked ? 'text-rose-600 font-bold' : 'hover:text-rose-600'
               }`}
             >
               <Heart className={`w-4 h-4 ${post.is_liked ? 'fill-rose-600 text-rose-600' : ''}`} />
-              <span>{post.likes_count} Likes</span>
+              <span className="whitespace-nowrap">{post.likes_count} {post.likes_count === 1 ? 'Like' : 'Likes'}</span>
             </button>
 
             <span className="flex items-center gap-1.5">
               <MessageSquare className="w-4 h-4" />
-              <span>{comments.length} Comments</span>
+              <span className="whitespace-nowrap">{comments.length} {comments.length === 1 ? 'Comment' : 'Comments'}</span>
             </span>
 
             <button

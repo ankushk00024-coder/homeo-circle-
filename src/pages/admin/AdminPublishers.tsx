@@ -85,7 +85,7 @@ export const AdminPublishers: React.FC = () => {
           <p className="text-xs text-slate-600">Send this to your publishers. They sign in with their email and password, then post from there. If they have no password yet, the panel lets them create one.</p>
           <div className="flex items-center gap-2 rounded-xl border border-teal-200 bg-white px-3 py-2">
             <span className="truncate text-xs font-medium text-brand-navy">{panelUrl}</span>
-            <button type="button" aria-label="Copy link" className="ml-auto text-teal-700 hover:text-teal-900"
+            <button type="button" aria-label="Copy link" className="ml-auto -m-2 p-2 text-teal-700 hover:text-teal-900"
               onClick={async () => { try { await navigator.clipboard.writeText(panelUrl); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ } }}>
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             </button>

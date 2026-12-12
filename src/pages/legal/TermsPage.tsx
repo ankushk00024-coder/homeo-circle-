@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LegalDocument, P, UL, Note } from '../../legal/LegalDocument';
-import { OPERATOR, op } from '../../legal/config';
+import { OPERATOR, op, opJoin } from '../../legal/config';
 
 const L: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => <Link to={to} className="text-teal-700 underline">{children}</Link>;
 
@@ -52,7 +52,7 @@ export const TermsPage: React.FC = () => (
       { id: 'indemnity', title: 'Indemnity', body: <P>To the extent permitted by law, you agree to compensate the operator for reasonable losses caused by your breach of these Terms or by content you post in breach of them.</P> },
       { id: 'changes', title: 'Changes to these Terms', body: <P>We may update these Terms. We will change the version number and date above, and for material changes we will ask signed-in members to review and accept the new version before continuing.</P> },
       { id: 'law', title: 'Governing law and jurisdiction', body: <P>These Terms are governed by the laws of India. Subject to any rights you have under consumer protection law to bring a complaint where you live, courts at {op(OPERATOR.jurisdictionCity)} have jurisdiction.</P> },
-      { id: 'contact', title: 'Contact', body: <UL items={[<>Operator: {op(OPERATOR.legalName)}, {op(OPERATOR.address)}</>, <>Support: {op(OPERATOR.supportEmail)}</>, <>Grievance Officer: {op(OPERATOR.grievanceOfficerName)} — {op(OPERATOR.grievanceOfficerEmail)}</>, <><L to="/contact">Contact & complaints form</L></>]} /> },
+      { id: 'contact', title: 'Contact', body: <UL items={[<>Operator: {opJoin(', ', OPERATOR.legalName, OPERATOR.address)}</>, <>Support: {op(OPERATOR.supportEmail)}</>, <>Grievance Officer: {opJoin(' — ', OPERATOR.grievanceOfficerName, OPERATOR.grievanceOfficerEmail)}</>, <><L to="/contact">Contact & complaints form</L></>]} /> },
     ]}
   />
 );

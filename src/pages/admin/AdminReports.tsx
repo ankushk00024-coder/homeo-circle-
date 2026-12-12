@@ -3,11 +3,9 @@ import { dataService } from '../../lib/supabase';
 import { Report } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { 
-  Flag, 
   Search, 
   CheckCircle2, 
   XCircle, 
-  AlertTriangle, 
   ChevronLeft, 
   ChevronRight, 
   RefreshCw, 

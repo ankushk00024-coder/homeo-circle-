@@ -19,6 +19,21 @@
     letter-spacing: -0.018em;
   }
 
+  /* iPhone Safari zooms into any field with text under 16px; keep fields at 16px on phones. */
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+    input[type='checkbox'],
+    input[type='radio'] {
+      width: 1.125rem;
+      height: 1.125rem;
+      flex-shrink: 0;
+    }
+  }
+
   .text-white h1, .text-white h2, .text-white h3, h1.text-white, h2.text-white, h3.text-white {
     color: #FFFFFF !important;
   }

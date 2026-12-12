@@ -1,7 +1,7 @@
 import { LICENCE_LABELS } from '../../components/common/ResearchLicenceFields';
 import { safeHref } from '../../lib/safeUrl';
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { PostImages } from '../../components/common/PostImages';
 import { useAuth } from '../../context/AuthContext';
 import { dataService } from '../../lib/supabase';
@@ -12,21 +12,17 @@ import {
   AlertCircle, 
   CheckCircle2, 
   Search, 
-  Filter, 
   FileText,
-  Scale,
   Plus,
   X
 } from 'lucide-react';
+import { formatDay } from '../../lib/dates';
 
 export const KnowledgePage: React.FC = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { currentUser, isDoctor, isResearcher, isAdmin } = useAuth();
+  const { isAdmin } = useAuth();
   const [posts, setPosts] = useState<KnowledgePost[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
@@ -38,7 +34,7 @@ export const KnowledgePage: React.FC = () => {
   const [newSourceUrl, setNewSourceUrl] = useState('');
   const [newContentType, setNewContentType] = useState<'Systematic Review' | 'Clinical Trial' | 'Observational Study' | 'Materia Medica Analysis'>('Clinical Trial');
 
-  const categories = ['All', 'Clinical Trials', 'Meta-Analyses', 'Monographs', 'Observational Studies'];
+  
 
   const loadPosts = async () => {
     setLoading(true);
@@ -86,17 +82,9 @@ export const KnowledgePage: React.FC = () => {
 
   const filtered = posts.filter(p => {
     const matchesSearch = !searchQuery || 
-      p.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      p.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.journal.toLowerCase().includes(searchQuery.toLowerCase());
+      [p.title, p.summary, p.journal, p.author_name].some((v) => (v || '').toLowerCase().includes(searchQuery.toLowerCase()));
 
-    if (!matchesSearch) return false;
-    if (selectedCategory === 'All') return true;
-    if (selectedCategory === 'Clinical Trials') return p.content_type === 'Clinical Trial';
-    if (selectedCategory === 'Monographs') return p.content_type === 'Materia Medica Analysis';
-    if (selectedCategory === 'Meta-Analyses') return p.content_type === 'Systematic Review';
-    if (selectedCategory === 'Observational Studies') return p.content_type === 'Observational Study';
-    return true;
+    return matchesSearch;
   });
 
   return (
@@ -173,7 +161,7 @@ export const KnowledgePage: React.FC = () => {
                 <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200 uppercase tracking-wide">
                   {post.content_type}
                 </span>
-                <span className="text-xs text-slate-400">{post.published_at}</span>
+                <span className="text-xs text-slate-400">{formatDay(post.published_at)}</span>
               </div>
 
               <div className="space-y-1.5">
@@ -187,10 +175,12 @@ export const KnowledgePage: React.FC = () => {
                     {post.author_affiliation}
                   </p>
                 )}
-                <p className="text-xs font-semibold text-slate-500">
-                  Published in: <span className="italic text-slate-700">{post.journal}</span>
-                  {post.publication_date ? <span className="font-normal"> · {post.publication_date}</span> : null}
-                </p>
+                {(post.journal || post.publication_date) && (
+                  <p className="text-xs font-semibold text-slate-500">
+                    {post.journal ? <>Published in: <span className="italic text-slate-700">{post.journal}</span></> : 'Published'}
+                    {post.publication_date ? <span className="font-normal"> · {formatDay(post.publication_date)}</span> : null}
+                  </p>
+                )}
                 <p className="text-[11px] text-slate-400">
                   {post.licence ? LICENCE_LABELS[post.licence] : LICENCE_LABELS.summary_link}
                   {post.copyright_notice ? ` · ${post.copyright_notice}` : ''}

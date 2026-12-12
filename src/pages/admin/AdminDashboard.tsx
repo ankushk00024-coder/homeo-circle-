@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { dataService, isSupabaseConfigured } from '../../lib/supabase';
+import { dataService } from '../../lib/supabase';
 import { PractitionerApplication, AdminOverviewStats, MetricItem, AuditLog } from '../../types';
 import { Avatar } from '../../components/common/Avatar';
 import { 
@@ -19,9 +19,7 @@ import {
   Flag,
   Tag,
   Bell,
-  RefreshCw,
-  Database,
-  Lock
+  RefreshCw
 } from 'lucide-react';
 
 interface MetricCardProps {
@@ -163,10 +161,6 @@ export const AdminDashboard: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-brand-navy">
               Administration Overview
             </h1>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
-              <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
-              Live Backend
-            </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
             Homeo India clinical network and verification operations console.
@@ -192,35 +186,10 @@ export const AdminDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Backend Security & Connectivity Indicator */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center flex-shrink-0">
-            <Database className="w-4 h-4" />
-          </div>
-          <div>
-            <p className="font-semibold text-slate-800">
-              {isSupabaseConfigured ? 'Connected to Supabase PostgreSQL' : 'Demo Mode (Offline Fallback)'}
-            </p>
-            <p className="text-[11px] text-slate-500">
-              {isSupabaseConfigured 
-                ? 'Row Level Security active on all 19 schemas. Edge Function review-application enabled.' 
-                : 'Configure VITE_SUPABASE_URL to bind to production database.'}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 font-medium text-slate-600 text-[11px]">
-            <Lock className="w-3 h-3 text-slate-400" />
-            Service-Role Kept Server-Side
-          </span>
-        </div>
-      </div>
-
       {/* Comprehensive 10 Real Metric Cards */}
       <div>
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
-          Real Database Metrics
+          Platform numbers
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
           {/* 1. Total Registered Members */}

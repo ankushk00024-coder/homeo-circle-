@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { dataService } from '../../lib/supabase';
 import { UserProfile } from '../../types';
-import { useAuth } from '../../context/AuthContext';
 import { Avatar } from '../../components/common/Avatar';
 import { 
   GraduationCap, 

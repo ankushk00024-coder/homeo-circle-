@@ -8,8 +8,6 @@ import {
   CheckCircle2, 
   ExternalLink,
   ShieldCheck,
-  Copy,
-  Check,
   X,
   FileText,
   ChevronLeft,

@@ -6,7 +6,6 @@ import {
   MessageSquare, 
   Users, 
   Calendar, 
-  Settings, 
   ShieldCheck,
   GraduationCap,
   BookOpen,

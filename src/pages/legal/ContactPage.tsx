@@ -63,7 +63,7 @@ export const ContactPage: React.FC = () => {
       <p className="mt-2 text-sm text-slate-600">
         Use this form for complaints, privacy questions, copyright notices and appeals. Read how we handle them in the{' '}
         <Link to="/grievance-policy" className="text-teal-700 underline">Grievance & Complaint Policy</Link>.
-        {' '}Grievance Officer: {op(OPERATOR.grievanceOfficerName)} ({op(OPERATOR.grievanceOfficerEmail)}).
+        {' '}Grievance Officer: {OPERATOR.grievanceOfficerName ? `${OPERATOR.grievanceOfficerName}${OPERATOR.grievanceOfficerEmail ? ` (${OPERATOR.grievanceOfficerEmail})` : ''}` : op('')}.
       </p>
       {currentUser && <p className="mt-2 text-sm text-slate-600">Signed-in members can also make privacy requests from <Link to="/profile#privacy" className="text-teal-700 underline">Edit Profile → Privacy & your data</Link>.</p>}
 

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Link, useLocation, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import { RouteSeo } from './seo/RouteSeo';
 import { ToastProvider } from './components/feedback/ToastProvider';
 import { MobileTabBar } from './components/layout/MobileTabBar';
@@ -118,7 +118,7 @@ const PublicLayout: React.FC = () => (
 const MemberLayout: React.FC = () => (
   <div className="min-h-screen flex flex-col bg-brand-paper">
     <MemberNavbar />
-    <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 md:pb-8 flex-1">
+    <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1">
       <div className="flex gap-8 items-start">
         <MemberSidebar />
         <main className="flex-1 min-w-0">
@@ -129,7 +129,10 @@ const MemberLayout: React.FC = () => (
         </main>
       </div>
     </div>
-    <Footer />
+    {/* Keep the footer's last lines clear of the phone tab bar. */}
+    <div className="bg-[#EAF3FA] pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+      <Footer />
+    </div>
     <MobileTabBar />
   </div>
 );

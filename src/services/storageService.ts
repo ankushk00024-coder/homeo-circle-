@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured, getRequiredSupabase } from './supabaseClient';
+import { getRequiredSupabase } from './supabaseClient';
 import { compressImage, AVATAR_COMPRESSION, POST_IMAGE_COMPRESSION } from '../lib/imageCompress';
 
 const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];

@@ -57,7 +57,7 @@ export const ProfileEditPage: React.FC = () => {
   const [avatarUrl, setAvatarUrl] = useState(currentUser?.avatar_url || '');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [qualification, setQualification] = useState(currentUser?.qualification || '');
-  const [specialization, setSpecialization] = useState(currentUser?.specialization || 'Clinical Practice');
+  const [specialization, setSpecialization] = useState(currentUser?.specialization || '');
   const [clinic, setClinic] = useState(currentUser?.clinic_institution || '');
   const [bio, setBio] = useState(currentUser?.bio || '');
   const [experienceYears, setExperienceYears] = useState(currentUser?.experience_years ? String(currentUser.experience_years) : '');

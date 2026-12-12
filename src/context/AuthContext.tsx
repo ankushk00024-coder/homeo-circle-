@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { UserProfile, UserRole, ApplicationStatus } from '../types';
-import { initialMembers } from '../lib/mockData';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { SignUpParams } from '../services/authService';
 
@@ -15,6 +14,8 @@ interface AuthContextType {
   isPublisher: boolean;
   /** 'ok' = can publish; 'password_required' = publisher signed in without their password; 'none'. */
   publisherAccess: 'ok' | 'password_required' | 'none';
+  /** True once publisherAccess has been checked for the signed-in account. */
+  publisherChecked: boolean;
   /** Staff roles from user_roles (verification_admin, moderator, event_manager, research_reviewer, …). */
   staffRoles: string[];
   isDoctor: boolean;
@@ -34,60 +35,10 @@ interface AuthContextType {
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   updateCurrentUser: (updates: Partial<UserProfile>) => Promise<void>;
-  loginAs: (type: 'member' | 'doctor' | 'student' | 'researcher' | 'admin' | 'applicant' | 'declined' | 'public') => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Preset test profiles for offline development and UI layout inspection
-export const TEST_USERS: Record<string, UserProfile> = {
-  member: initialMembers[0], // Dr. Ananya Sharma (Doctor)
-  doctor: initialMembers[0], // Dr. Ananya Sharma
-  student: initialMembers.find(m => m.role === 'student') || initialMembers[3], // Rahul Verma (Final Year BHMS)
-  researcher: initialMembers.find(m => m.role === 'researcher') || initialMembers[2], // Dr. Arjun Nair
-  admin: initialMembers.find(m => m.role === 'super_admin' || m.role === 'admin') || initialMembers[initialMembers.length - 1], // Dr. Sanjeev Bannerjee (Admin)
-  applicant: {
-    id: 'user-rohit',
-    email: 'dr.rohit.kumar@delhihomeo.in',
-    full_name: 'Dr. Rohit Kumar',
-    display_name: 'Dr. Rohit Kumar',
-    avatar_url: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150&auto=format&fit=crop&q=80',
-    role: 'applicant',
-    account_type: 'doctor',
-    status: 'pending_review',
-    qualification: 'MD (Hom)',
-    experience_years: 5,
-    registration_number: 'DHB/2019/8821',
-    registration_authority: 'Delhi Homoeopathic Board',
-    state: 'Delhi',
-    city: 'New Delhi',
-    clinic_institution: 'Apex Healing Center, Dwarka',
-    specialization: 'Lifestyle & Metabolic Disorders',
-    bio: 'Applicant under verification review against Delhi Homoeopathic Board gazette.',
-    interests: ['Lifestyle Disorders'],
-    profile_visibility: 'members_only',
-    created_at: '2026-10-22T06:15:00Z',
-    updated_at: '2026-10-22T06:15:00Z'
-  },
-  declined: {
-    id: 'user-declined',
-    email: 'unregistered.applicant@test.com',
-    full_name: 'Dr. Vikrant Joshi',
-    display_name: 'Dr. Vikrant',
-    role: 'applicant',
-    account_type: 'doctor',
-    status: 'declined',
-    qualification: 'Diploma',
-    experience_years: 2,
-    registration_number: 'INVALID/999',
-    registration_authority: 'Non-recognized institute',
-    state: 'Maharashtra',
-    city: 'Mumbai',
-    bio: 'Registration could not be validated against official state register.',
-    created_at: '2026-10-18T10:00:00Z',
-    updated_at: '2026-10-19T12:00:00Z'
-  }
-};
 
 /**
  * Safely resolves a UserProfile for an authenticated Supabase user.
@@ -156,7 +107,7 @@ async function resolveOrCreateProfile(client: any, user: any): Promise<UserProfi
     if (inserted && !insErr) {
       return inserted;
     }
-  } catch (e) {
+  } catch  {
     // Non-breaking fallback to in-memory profile
   }
 
@@ -340,30 +291,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loginWithEmail = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     const cleanEmail = email.trim().toLowerCase();
 
-    // 1. Evaluator demo accounts — ONLY when no backend is configured. With a
-    //    real backend these emails go through Supabase Auth like everyone else
-    //    (otherwise anyone could type admin@homeoindia.in and become admin).
-    if (!isSupabaseConfigured && (cleanEmail === 'admin@homeoindia.in' || cleanEmail === 'admin' || cleanEmail === 'admin@test.com')) {
-      if (!password || password.trim().length === 0) {
-        return { success: false, error: 'Please enter a password.' };
-      }
-      setCurrentUser(TEST_USERS.admin);
-      localStorage.setItem('homeocircle_current_user', JSON.stringify(TEST_USERS.admin));
-      return { success: true };
-    }
-
-    if (!isSupabaseConfigured && (cleanEmail === 'ananya@homeoindia.in' || cleanEmail === 'doctor@homeoindia.in' || cleanEmail === 'member@homeoindia.in')) {
-      setCurrentUser(TEST_USERS.member);
-      localStorage.setItem('homeocircle_current_user', JSON.stringify(TEST_USERS.member));
-      return { success: true };
-    }
-
-    if (!isSupabaseConfigured && (cleanEmail === 'rohit@homeoindia.in' || cleanEmail === 'applicant@homeoindia.in')) {
-      setCurrentUser(TEST_USERS.applicant);
-      localStorage.setItem('homeocircle_current_user', JSON.stringify(TEST_USERS.applicant));
-      return { success: true };
-    }
-
     // 2. Try real Supabase Auth if configured
     if (isSupabaseConfigured && supabase) {
       try {
@@ -497,19 +424,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCurrentUser({ ...currentUser, ...updates, updated_at: new Date().toISOString() });
   };
 
-  /**
-   * Quick role switcher for offline frontend UI inspection during development.
-   */
-  const loginAs = (type: 'member' | 'doctor' | 'student' | 'researcher' | 'admin' | 'applicant' | 'declined' | 'public') => {
-    if (isSupabaseConfigured) return; // demo profiles do not exist with a real backend
-    if (type === 'public') {
-      setCurrentUser(null);
-    } else {
-      const selected = TEST_USERS[type] || TEST_USERS.member;
-      setCurrentUser(selected);
-    }
-  };
-
   const isAuthenticated = Boolean(currentUser);
   const role: UserRole = currentUser ? currentUser.role : 'public';
   const status: ApplicationStatus = currentUser ? currentUser.status : 'draft';
@@ -528,10 +442,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Publishing also needs an email + password sign-in (checked by the database).
   const [publisherAccess, setPublisherAccess] = useState<'ok' | 'password_required' | 'none'>('none');
   const currentUserId = currentUser?.id;
+  const publisherKey = `${currentUserId}:${authVersion}`;
+  const [publisherCheckedFor, setPublisherCheckedFor] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
+    const done = (value: 'ok' | 'password_required' | 'none') => {
+      setPublisherAccess(value);
+      setPublisherCheckedFor(publisherKey);
+    };
     if (!currentUserId || !isSupabaseConfigured || !supabase) {
-      setPublisherAccess('none');
+      done('none');
       return;
     }
     const client = supabase;
@@ -541,13 +461,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!active) return;
       if (session?.user?.id !== currentUserId) {
         if (attempt < 3) setTimeout(() => check(attempt + 1), 600);
-        else setPublisherAccess('none');
+        else done('none');
         return;
       }
       const { data, error } = await client.rpc('publisher_access');
       if (!active) return;
       if (error && attempt < 3) { setTimeout(() => check(attempt + 1), 600); return; }
-      setPublisherAccess(!error && (data === 'ok' || data === 'password_required') ? data : 'none');
+      done(!error && (data === 'ok' || data === 'password_required') ? data : 'none');
     };
     check(0);
     return () => { active = false; };
@@ -583,6 +503,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAdmin,
         isPublisher,
         publisherAccess,
+        publisherChecked: publisherCheckedFor === publisherKey,
         staffRoles,
         isDoctor,
         isStudent,
@@ -598,8 +519,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signInWithGoogle,
         resetPassword,
         logout,
-        updateCurrentUser,
-        loginAs
+        updateCurrentUser
       }}
     >
       {children}

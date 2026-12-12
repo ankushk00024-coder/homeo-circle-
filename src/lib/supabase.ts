@@ -48,7 +48,6 @@ import {
   EventRegistration,
   PlatformSettings,
   Category,
-  MetricItem,
   AdminOverviewStats,
   VerificationReview
 } from '../types';

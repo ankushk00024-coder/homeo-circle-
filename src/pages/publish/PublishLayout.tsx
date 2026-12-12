@@ -17,18 +17,16 @@ const tabs = [
  * what this person posted.
  */
 export const PublishLayout: React.FC = () => {
-  const { currentUser, isAuthenticated, isPublisher, publisherAccess, isAdmin, loading, logout } = useAuth();
+  const { currentUser, isAuthenticated, isPublisher, publisherAccess, publisherChecked, isAdmin, loading, logout } = useAuth();
   const location = useLocation();
-  const [checking, setChecking] = React.useState(true);
-
-  // isPublisher is fetched just after sign-in; give it a moment.
+  // Safety net: never spin for ever if the access check cannot reach the server.
+  const [timedOut, setTimedOut] = React.useState(false);
   React.useEffect(() => {
-    if (loading) return;
-    const t = setTimeout(() => setChecking(false), isPublisher || isAdmin || publisherAccess !== 'none' ? 0 : 3500);
+    const t = setTimeout(() => setTimedOut(true), 8000);
     return () => clearTimeout(t);
-  }, [loading, isPublisher, isAdmin, publisherAccess]);
+  }, []);
 
-  if (loading || (checking && !isPublisher && !isAdmin && publisherAccess === 'none' && isAuthenticated)) {
+  if (loading || (isAuthenticated && !isAdmin && !publisherChecked && !timedOut)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-brand-paper">
         <Loader2 className="h-7 w-7 animate-spin text-teal-600" />
@@ -99,7 +97,7 @@ export const PublishLayout: React.FC = () => {
 
 export const PublishHome: React.FC = () => {
   const { currentUser } = useAuth();
-  const first = (currentUser?.display_name || currentUser?.full_name || '').split(' ')[0];
+  const first = (currentUser?.display_name || currentUser?.full_name || '').trim();
   const cards = [
     { to: '/publish/discussions', title: 'Post a discussion', text: 'A case, question or update for the community feed. Add up to 4 photos.', icon: MessageSquare, tone: 'bg-teal-50 text-teal-700 ring-teal-100' },
     { to: '/publish/research', title: 'Post research', text: 'A paper or study with a summary, photos and the PDF.', icon: BookOpen, tone: 'bg-sky-50 text-sky-700 ring-sky-100' },

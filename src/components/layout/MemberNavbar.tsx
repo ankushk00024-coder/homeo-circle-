@@ -10,19 +10,15 @@ import {
   Bell, 
   ChevronDown, 
   User, 
-  Settings, 
   Shield, 
   PenSquare,
   LogOut, 
   Check, 
-  X, 
   UserCheck, 
-  GraduationCap, 
-  ExternalLink,
-  Sparkles,
   CheckCheck,
   ArrowRight
 } from 'lucide-react';
+import { timeAgo } from '../../lib/dates';
 
 export const MemberNavbar: React.FC = () => {
   const { currentUser, logout, isAdmin, publisherAccess, role } = useAuth();
@@ -202,7 +198,7 @@ export const MemberNavbar: React.FC = () => {
                                   {notif.title}
                                 </h4>
                                 <span className="text-[10px] text-slate-400 flex-shrink-0">
-                                  {notif.created_at}
+                                  {timeAgo(notif.created_at)}
                                 </span>
                               </div>
                               <p className="text-slate-600 mt-0.5 leading-relaxed text-[11.5px]">

@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { dataService } from '../../lib/supabase';
 import { Opportunity } from '../../types';
 import { useAuth } from '../../context/AuthContext';
-import { Briefcase, Plus, MapPin, Clock, X, CheckCircle2 } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
+import { formatDay } from '../../lib/dates';
 
 export const AdminOpportunities: React.FC = () => {
   const { currentUser } = useAuth();
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   // Form
   const [title, setTitle] = useState('');
@@ -23,13 +23,7 @@ export const AdminOpportunities: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const loadData = async () => {
-    setLoading(true);
-    try {
-      const data = await dataService.getOpportunities();
-      setOpportunities(data);
-    } finally {
-      setLoading(false);
-    }
+    setOpportunities(await dataService.getOpportunities());
   };
 
   useEffect(() => {
@@ -128,7 +122,7 @@ export const AdminOpportunities: React.FC = () => {
                     {opp.location} ({opp.mode})
                   </td>
                   <td className="py-3.5 px-4 text-slate-500 font-mono text-xs">
-                    {opp.deadline}
+                    {formatDay(opp.deadline)}
                   </td>
                   <td className="py-3.5 px-4">
                     <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 capitalize">

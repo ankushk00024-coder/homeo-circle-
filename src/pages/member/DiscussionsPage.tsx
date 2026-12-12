@@ -15,24 +15,16 @@ import {
   Plus, 
   AlertTriangle, 
   X, 
-  Lock,
-  MoreHorizontal,
   Trash2,
   CheckCircle2,
   Flag,
-  ArrowRight,
-  TrendingUp,
-  GraduationCap,
-  Sparkles,
   ExternalLink,
-  ShieldCheck,
-  Scale,
   ImagePlus,
   X as XIcon
 } from 'lucide-react';
 
 export const DiscussionsPage: React.FC = () => {
-  const { currentUser, role } = useAuth();
+  const { currentUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();

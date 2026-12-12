@@ -101,7 +101,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           <div className="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto border border-amber-100">
             <AlertTriangle className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-bold text-brand-navy">Account suspended</h2>
+          <h1 className="text-xl font-bold text-brand-navy">Account suspended</h1>
           <p className="text-sm text-slate-600 leading-relaxed">
             Your access to the community is paused. If you think this is a mistake, you can appeal.
           </p>
@@ -125,16 +125,16 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
             <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto border border-rose-100">
               <ShieldAlert className="w-7 h-7" />
             </div>
-            <h2 className="text-xl font-bold text-brand-navy">Administrator Access Required</h2>
+            <h1 className="text-xl font-bold text-brand-navy">Administrators only</h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              This area is strictly restricted to authorized platform administrators and verification officers. Live backend role verification failed for this session.
+              This area is for Homeo India administrators and staff. Your account does not have admin access.
             </p>
             <div className="pt-2">
               <Link
                 to="/dashboard"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-navy text-white text-xs font-semibold hover:bg-slate-800 transition"
               >
-                Return to Member Dashboard
+                Go to my dashboard
               </Link>
             </div>
           </div>
@@ -159,7 +159,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
             <div className="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto border border-amber-100">
               <AlertTriangle className="w-7 h-7" />
             </div>
-            <h2 className="text-xl font-bold text-brand-navy">Application Not Approved</h2>
+            <h1 className="text-xl font-bold text-brand-navy">Application Not Approved</h1>
             <p className="text-sm text-slate-600 leading-relaxed">
               Your practitioner registration credentials could not be validated against the specified state or national register. Under community safety rules, member discussions and directories remain private.
             </p>
