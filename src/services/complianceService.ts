@@ -1,4 +1,5 @@
 import { getRequiredSupabase, isSupabaseConfigured, supabase } from './supabaseClient';
+import { notify } from './emailService';
 
 export type PrivacyRequestType = 'access' | 'correction' | 'erasure' | 'withdraw_consent' | 'nomination' | 'other';
 export type GrievanceCategory = 'grievance' | 'privacy' | 'copyright' | 'content' | 'account' | 'appeal' | 'verification' | 'other';
@@ -41,6 +42,7 @@ export const complianceService = {
     if (!user) throw new Error('Please sign in again.');
     const { error } = await client.from('privacy_requests').insert({ user_id: user.id, request_type, details: details.trim() || null });
     if (error) throw error;
+    notify('privacy_request');
   },
   async allPrivacyRequests(): Promise<(PrivacyRequest & { member?: string })[]> {
     const client = getRequiredSupabase();
@@ -73,6 +75,7 @@ export const complianceService = {
     // No .select(): guests cannot read complaints back.
     const { error } = await client.from('grievances').insert({ ...g, related_url: g.related_url || null, user_id: session?.user.id ?? null });
     if (error) throw error;
+    notify('grievance', { email: g.email });
   },
   async myGrievances(): Promise<Grievance[]> {
     if (!isSupabaseConfigured || !supabase) return [];

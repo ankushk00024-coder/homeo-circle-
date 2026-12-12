@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured, getRequiredSupabase } from './supabaseClient';
+import { notify } from './emailService';
 import { PractitionerApplication, ApplicationStatus, VerificationReview } from '../types';
 
 export const applicationService = {
@@ -49,6 +50,7 @@ export const applicationService = {
         .insert([payload]);
 
       if (error) throw error;
+      if (applicationId) notify('application_submitted', { id: applicationId, email: payload.email });
       return {
         ...payload,
         id: applicationId || 'submitted',
@@ -63,6 +65,7 @@ export const applicationService = {
       .single();
 
     if (error) throw error;
+    notify('application_submitted', { id: data.id });
     return data;
   },
 
@@ -190,6 +193,7 @@ export const applicationService = {
       .single();
 
     if (error) throw error;
+    notify('application_reviewed', { id: appId });
     return data;
   },
 

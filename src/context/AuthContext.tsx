@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { UserProfile, UserRole, ApplicationStatus } from '../types';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { SignUpParams } from '../services/authService';
+import { notify } from '../services/emailService';
 
 interface AuthContextType {
   currentUser: UserProfile | null;
@@ -190,6 +191,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
       const user = session.user;
+      // A real sign-in (not a page reload): send the welcome / new sign-in email.
+      // The server sends at most one email per session.
+      if (event === 'SIGNED_IN') notify('login', {}, session.access_token);
       setTimeout(async () => {
         try {
           const profile = await resolveOrCreateProfile(client, user);
@@ -383,6 +387,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, error: 'Password changes need a connected backend.' };
     }
     const { error } = await supabase.auth.updateUser({ password });
+    if (!error) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) notify('password_changed', {}, session.access_token);
+    }
     return error ? { success: false, error: error.message } : { success: true };
   };
 

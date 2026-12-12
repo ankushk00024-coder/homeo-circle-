@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured, getRequiredSupabase } from './supabaseClient';
+import { notify } from './emailService';
 import { MentorshipRequest } from '../types';
 import { fetchProfileSummaries, nameOf, avatarOf, ProfileSummary } from './profileLookup';
 
@@ -78,6 +79,7 @@ export const mentorshipService = {
       .single();
 
     if (error) throw error;
+    notify('mentorship_request', { id: row.id });
 
     const people = await fetchProfileSummaries(client, [row.student_id, row.mentor_id]);
     const mapped = toMentorship(row, people);
@@ -110,6 +112,7 @@ export const mentorshipService = {
       .single();
 
     if (error) throw error;
+    if (status === 'accepted') notify('mentorship_accepted', { id: requestId });
 
     const people = await fetchProfileSummaries(client, [row.student_id, row.mentor_id]);
     return toMentorship(row, people);

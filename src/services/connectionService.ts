@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured, getRequiredSupabase } from './supabaseClient';
+import { notify } from './emailService';
 import { ConnectionRequest, UserProfile } from '../types';
 import { fetchProfileSummaries, nameOf, avatarOf, ProfileSummary } from './profileLookup';
 
@@ -84,6 +85,7 @@ export const connectionService = {
       throw error;
     }
 
+    notify('connection_request', { id: data.id });
     return {
       id: data.id,
       sender_id: sender.id,
@@ -121,6 +123,7 @@ export const connectionService = {
       .single();
 
     if (error) throw error;
+    if (status === 'accepted') notify('connection_accepted', { id: requestId });
 
     const people = await fetchProfileSummaries(client, [data.sender_id]);
     return {

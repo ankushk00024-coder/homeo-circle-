@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured, getRequiredSupabase } from './supabaseClient';
+import { notify } from './emailService';
 import { Event, EventRegistration, UserProfile } from '../types';
 
 export const eventService = {
@@ -108,6 +109,7 @@ export const eventService = {
       throw error;
     }
 
+    notify('event_registration', { event_id: eventId });
     return {
       id: data.id,
       event_id: data.event_id,
