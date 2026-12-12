@@ -173,9 +173,37 @@ const isId = (s: unknown): s is string => typeof s === 'string' && /^[0-9a-f-]{3
 
 // ---------- handler ----------
 
-export async function GET(): Promise<Response> {
+/** Booleans only: can Brevo send as hello@homeoindia.org? */
+async function brevoStatus(): Promise<Record<string, unknown>> {
+  const key = env('BREVO_API_KEY');
+  if (!key) return { reachable: false };
+  const get = async (path: string) => {
+    const r = await fetch(`https://api.brevo.com/v3${path}`, { headers: { 'api-key': key, accept: 'application/json' } });
+    return { ok: r.ok, status: r.status, body: r.ok ? await r.json() : null };
+  };
+  try {
+    const [acct, senders, domains] = await Promise.all([get('/account'), get('/senders'), get('/senders/domains')]);
+    const sender = (senders.body?.senders || []).find((x: { email?: string }) => x.email?.toLowerCase() === SENDER.email);
+    const domain = (domains.body?.domains || []).find((d: { domain_name?: string }) => d.domain_name?.toLowerCase() === 'homeoindia.org');
+    return {
+      key_valid: acct.ok,
+      key_status: acct.status,
+      sender_exists: !!sender,
+      sender_active: !!sender?.active,
+      domain_added: !!domain,
+      domain_verified: !!domain?.verified,
+      domain_authenticated: !!domain?.authenticated
+    };
+  } catch {
+    return { reachable: false };
+  }
+}
+
+export async function GET(request: Request): Promise<Response> {
+  const check = new URL(request.url).searchParams.get('check') === '1';
   return json(200, {
     ok: true,
+    ...(check ? { brevo: await brevoStatus() } : {}),
     email_configured: !!env('BREVO_API_KEY'),
     backend_configured: !!(env('SUPABASE_URL') || env('VITE_SUPABASE_URL')) && !!env('SUPABASE_SERVICE_ROLE_KEY')
   });
